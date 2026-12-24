@@ -154,3 +154,28 @@ All figures are rendered in high resolution (300 DPI) in `results/figures/`:
 - `results/figures/susceptibility_shap_summary.png`: Global feature ranking and 3d/7d rainfall trigger dependence.
 - `results/figures/warning_risk_map.png`: Static geographic early-warning risk map.
 - `results/figures/executive_summary.png`: Comparative benchmark summary.
+
+## Optional LLM research explanations
+
+The Stage C model still computes the risk level and probability. An optional
+OpenAI API integration summarizes a saved alert and compares two prompt
+strategies. The model receives the risk fields and trigger measurements, with
+location and identifiers omitted. API calls incur provider charges.
+
+After generating an alert with `scripts/warn.py`, set `OPENAI_API_KEY` in
+your environment and run the following with the path to your saved JSON.
+
+```bash
+python scripts/explain_alert.py results/alerts/alert_YOUR_FILE.json --strategy compare --output comparison.json
+```
+
+Use `--strategy direct` or `--strategy grounded` for a single call. The
+default model is `gpt-4o-mini`, configurable with `--model`. Comparison
+makes two API calls. Reports include the generated JSON and checks for
+matching risk fields, matching cited trigger values and a nonempty summary.
+
+These checks do not establish factual correctness of the free-text summary.
+Review it manually for unsupported claims. Outputs are research artifacts
+and must not be used for evacuation or life-safety decisions.
+
+Run `python -m pytest tests/test_llm_explanations.py` for offline tests.
